@@ -37,6 +37,10 @@ Ein kleines Spiel als Plugin im **Stream-Deck-Plugin-Format** für [BullDeck](ht
 
 Protokoll: `%LOCALAPPDATA%\bullworks-at\SnowmanShooter\snowman-shooter.log`, Rekord: `rekord.txt` im selben Ordner.
 
+## Datenschutz
+
+Das Plugin **sammelt keine Daten**, enthält keine Statistik oder Telemetrie und **überträgt nichts** – weder an mich (den Entwickler, bullworks-at) noch an irgendeinen anderen Web-Dienst.
+
 ## Lizenz
 
 [PolyForm Strict 1.0.0](LICENSE)

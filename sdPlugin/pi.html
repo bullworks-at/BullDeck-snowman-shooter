@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; padding: 14px 22px; background: transparent; color: #1D2025; font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  .f { margin-bottom: 12px; }
+  label.l { display: block; margin-bottom: 5px; color: #1D2025; font-weight: 600; font-size: 14px; }
+  select, input[type=text] { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #CDD1D7; border-radius: 6px; background: #fff; color: #1D2025; font: inherit; }
+  input[type=range] { width: 100%; accent-color: #1E5A96; }
+  label.c { display: flex; gap: 8px; align-items: center; }
+  .help { color: #5C6470; font-size: 14px; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<div class="f">
+  <label class="l" for="duration">Spieldauer</label>
+  <select id="duration">
+    <option value="30">30 Sekunden</option>
+    <option value="60">1 Minute</option>
+    <option value="120">2 Minuten</option>
+    <option value="0">Endlos (bis Esc oder Taste)</option>
+  </select>
+</div>
+
+<div class="f">
+  <label class="l" for="count">Schneemänner gleichzeitig: <span id="countText">5</span></label>
+  <input type="range" id="count" min="1" max="15" step="1">
+</div>
+
+<div class="f">
+  <label class="l" for="speed">Tempo</label>
+  <select id="speed">
+    <option value="slow">Langsam</option>
+    <option value="normal">Normal</option>
+    <option value="fast">Schnell</option>
+  </select>
+  <div class="help">Mit der Zeit werden die Schneemänner schneller.</div>
+</div>
+
+<div class="f">
+  <label class="l" for="screens">Bildschirm</label>
+  <select id="screens">
+    <option value="primary">Nur Hauptbildschirm</option>
+    <option value="all">Alle Bildschirme</option>
+  </select>
+</div>
+
+<div class="f">
+  <label class="c"><input type="checkbox" id="flakes"> Schneeflocken fallen lassen</label>
+</div>
+
+<div class="f">
+  <label class="l" for="label">Text unten</label>
+  <input type="text" id="label" placeholder="Rekord bzw. „Start“">
+</div>
+
+<script>
+let ws, ctx, settings = {};
+const $ = id => document.getElementById(id);
+const save = () => ws?.readyState === 1 && ws.send(JSON.stringify({ event: "setSettings", context: ctx, payload: settings }));
+
+function fill() {
+  $("duration").value = String(settings.duration ?? 60);
+  $("count").value = settings.count ?? 5;
+  $("countText").textContent = $("count").value;
+  $("speed").value = settings.speed || "normal";
+  $("screens").value = settings.screens || "primary";
+  $("flakes").checked = settings.flakes ?? true;
+  $("label").value = settings.label || "";
+}
+
+$("duration").onchange = e => { settings.duration = parseInt(e.target.value, 10); save(); };
+$("count").oninput = e => { settings.count = parseInt(e.target.value, 10); $("countText").textContent = e.target.value; save(); };
+$("speed").onchange = e => { settings.speed = e.target.value; save(); };
+$("screens").onchange = e => { settings.screens = e.target.value; save(); };
+$("flakes").onchange = e => { settings.flakes = e.target.checked; save(); };
+$("label").oninput = e => { settings.label = e.target.value; save(); };
+
+// Wird von BullDeck aufgerufen (Stream-Deck-Schnittstelle)
+function connectElgatoStreamDeckSocket(port, uuid, registerEvent, info, actionInfo) {
+  ctx = uuid;
+  settings = JSON.parse(actionInfo).payload.settings || {};
+  fill();
+  ws = new WebSocket("ws://127.0.0.1:" + port);
+  ws.onopen = () => ws.send(JSON.stringify({ event: registerEvent, uuid }));
+  ws.onmessage = ev => {
+    const m = JSON.parse(ev.data);
+    if (m.event === "didReceiveSettings") { settings = m.payload.settings || {}; fill(); }
+  };
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "Name": "Snowman Shooter",
+  "Version": "1.0.0.0",
+  "Author": "bullworks-at",
+  "URL": "https://github.com/bullworks-at/BullDeck-snowman-shooter",
+  "Description": "Ein kleines Spiel: Schneemänner fliegen über den Bildschirm und lassen sich mit der Maus abschießen. Nur für Windows.",
+  "Icon": "imgs/plugin",
+  "Category": "Snowman Shooter",
+  "CategoryIcon": "imgs/plugin",
+  "CodePath": "SnowmanShooter.exe",
+  "PropertyInspectorPath": "pi.html",
+  "SDKVersion": 2,
+  "Software": { "MinimumVersion": "6.4" },
+  "OS": [ { "Platform": "windows", "MinimumVersion": "10" } ],
+  "Actions": [
+    { "UUID": "com.github.bullworks-at.snowmanshooter.play", "Name": "Schneemänner abschießen", "Icon": "imgs/play",
+      "Tooltip": "Startet das Spiel – nochmal drücken oder Esc beendet es", "Controllers": [ "Keypad" ],
+      "States": [ { "Image": "imgs/key-play", "ShowTitle": false } ] }
+  ]
+}

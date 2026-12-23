@@ -14,5 +14,5 @@ Spiel: Schneemänner fliegen über den Bildschirm und werden mit der Maus abgesc
 ## Aufbau
 
 - `src/Game.cs` – Spiellogik ohne Fenster (testbar); `src/Sprites3D.cs` – Schneemann, `src/Sprites.cs` – Zeichenhilfen; `src/Overlay.cs` – Fenster und Spielschleife (eigener STA-Thread); `src/KeyImages.cs`; `src/ShooterPlugin.cs` – Protokoll.
-- Tests: `tests/SnowmanShooter.Tests` (`test.bat`). Ausprobieren: `SnowmanShooter.exe test`. Protokoll: `%LOCALAPPDATA%\bullworks-at\SnowmanShooter\snowman-shooter.log`.
+- Tests: `tests/SnowmanShooter.Tests` (`test.bat`). Ohne BullDeck (kein `-port`): `SnowmanShooter.exe [Sekunden|test]`, Doppelklick = 60 s. Protokoll: `%LOCALAPPDATA%\bullworks-at\SnowmanShooter\snowman-shooter.log`.
 - Hochladen und Release: `push.bat` eine Ebene höher in `BullDeck-Projekte`. `.github\workflows\release.yml` wie bei Dictation.

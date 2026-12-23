@@ -33,7 +33,7 @@ A small game as a plugin in **Stream Deck plugin format** for [BullDeck](https:/
 
 ## Try it without BullDeck
 
-`SnowmanShooter.exe test` starts a 30-second game.
+Double-click `SnowmanShooter.exe` to start a 60-second game. Optionally pass a duration: `SnowmanShooter.exe 30` (30, 60, 120 seconds or `0` = endless); `test` = 30 seconds. Keep the whole plugin folder together; .NET 10 must be installed.
 
 Log: `%LOCALAPPDATA%\bullworks-at\SnowmanShooter\snowman-shooter.log`, record: `rekord.txt` in the same folder.
 

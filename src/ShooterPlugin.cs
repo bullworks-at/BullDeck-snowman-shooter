@@ -10,7 +10,7 @@ namespace SnowmanShooter;
 /// und lassen sich mit der Maus abschießen. Nochmal drücken oder Esc beendet das Spiel.
 ///
 /// Start: SnowmanShooter.exe -port P -pluginUUID U -registerEvent registerPlugin -info {...}
-///        SnowmanShooter.exe test   → ein Spiel über 30 s ohne BullDeck
+///        SnowmanShooter.exe [Sekunden|test] → Spiel ohne BullDeck (Doppelklick = 60 s)
 /// </summary>
 [SupportedOSPlatform("windows")]
 public static class ShooterPlugin
@@ -34,7 +34,8 @@ public static class ShooterPlugin
         _recordFile = Path.Combine(dataDir, "rekord.txt");
         try { if (File.Exists(_recordFile)) int.TryParse(File.ReadAllText(_recordFile).Trim(), out _record); } catch (Exception) { }
 
-        if (args.Length > 0 && args[0] == "test") return SelfTest();
+        // Ohne die Angaben von BullDeck (Doppelklick, „test“ oder eine Dauer in Sekunden): Spiel direkt starten
+        if (Array.IndexOf(args, "-port") < 0) return Standalone(args);
 
         string Arg(string n) { int i = Array.IndexOf(args, n); return i >= 0 && i + 1 < args.Length ? args[i + 1] : throw new ArgumentException($"{n} fehlt"); }
         var port = int.Parse(Arg("-port"));
@@ -132,12 +133,22 @@ public static class ShooterPlugin
         foreach (var c in all) UpdateKey(c);
     }
 
-    static int SelfTest()
+    /// <summary>
+    /// Ohne BullDeck: SnowmanShooter.exe [Sekunden] – Standard 60 s (wie die Taste), „test“ = 30 s, 0 = endlos.
+    /// Erlaubt sind dieselben Dauern wie in den Einstellungen (30, 60, 120, 0).
+    /// </summary>
+    static int Standalone(string[] args)
     {
-        Console.WriteLine("Spiel startet für 30 Sekunden – Schneemänner anklicken, Esc beendet.");
+        int duration = 60;
+        if (args.Length > 0 && args[0] == "test") duration = 30;
+        else if (args.Length > 0 && int.TryParse(args[0], out var d)) duration = d;
+        var settings = ShooterSettings.Parse(new JsonObject { ["duration"] = duration });
+        Console.WriteLine(settings.Duration > 0
+            ? $"Spiel startet für {settings.Duration} Sekunden – Schneemänner anklicken, Esc beendet."
+            : "Spiel startet ohne Zeitlimit – Schneemänner anklicken, Esc beendet.");
         using var done = new ManualResetEventSlim();
         int result = 0;
-        Overlay.Toggle(ShooterSettings.Parse(new JsonObject { ["duration"] = 30 }), _record, () => { }, s => { result = s; Finished(s); done.Set(); });
+        Overlay.Toggle(settings, _record, () => { }, s => { result = s; Finished(s); done.Set(); });
         done.Wait();
         Console.WriteLine($"Ergebnis: {result} Treffer (Rekord {_record})");
         return 0;
